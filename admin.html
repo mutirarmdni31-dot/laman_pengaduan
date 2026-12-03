@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Admin - Pengaduan Kampus</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+.admin-container {
+  max-width:1200px;
+  margin:35px auto;
+  padding:0 20px;
+}
+.admin-header h1 {color:#1e3a8a;margin-bottom:8px}
+.admin-header p {color:#64748b;margin-bottom:20px}
+
+.toolbar,.filter-box,.panel,.stat-card {
+  background:white;
+  border-radius:12px;
+  box-shadow:0 3px 12px rgba(0,0,0,.07);
+}
+.toolbar {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  padding:16px;
+  margin-bottom:20px;
+}
+button {
+  cursor:pointer;
+}
+.toolbar button,.action-btn {
+  border:0;
+  border-radius:7px;
+  padding:10px 15px;
+  font-weight:bold;
+}
+.btn-blue {background:#1e3a8a;color:white}
+.btn-green {background:#15803d;color:white}
+.btn-gray {background:#e2e8f0;color:#1e293b}
+
+.filter-box {padding:20px;margin-bottom:22px}
+.filter-grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px;
+}
+.filter-grid label {
+  display:block;
+  font-weight:bold;
+  margin-bottom:7px;
+}
+.filter-grid input,.filter-grid select {
+  width:100%;
+  padding:10px;
+  border:1px solid #cbd5e1;
+  border-radius:7px;
+}
+.filter-actions {
+  display:flex;
+  gap:8px;
+  margin-top:15px;
+}
+
+.stats-grid {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:14px;
+  margin-bottom:22px;
+}
+.stat-card {
+  padding:18px;
+  border-left:4px solid #1e3a8a;
+}
+.stat-card small {
+  display:block;
+  color:#64748b;
+  margin-bottom:8px;
+}
+.stat-card strong {
+  font-size:27px;
+  color:#1e3a8a;
+}
+.charts-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+}
+.panel {
+  padding:20px;
+  margin-bottom:22px;
+  min-width:0;
+}
+.panel h2 {
+  font-size:19px;
+  color:#1e3a8a;
+  margin-bottom:16px;
+}
+.bar-row {
+  display:grid;
+  grid-template-columns:110px 1fr 30px;
+  gap:9px;
+  align-items:center;
+  margin:13px 0;
+  font-size:13px;
+}
+.bar-track {
+  height:13px;
+  background:#e2e8f0;
+  border-radius:20px;
+  overflow:hidden;
+}
+.bar-fill {
+  height:100%;
+  background:#3b82f6;
+  border-radius:20px;
+}
+.bar-fill.green {background:#16a34a}
+.bar-fill.yellow {background:#eab308}
+.bar-fill.red {background:#dc2626}
+
+.table-wrap {overflow-x:auto}
+table {
+  width:100%;
+  border-collapse:collapse;
+  min-width:800px;
+}
+th,td {
+  padding:12px 10px;
+  border-bottom:1px solid #e2e8f0;
+  text-align:left;
+  vertical-align:top;
+  font-size:13px;
+}
+th {background:#f1f5f9;color:#334155}
+
+.status-badge {
+  display:inline-block;
+  padding:5px 9px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:bold;
+}
+.menunggu {background:#fef3c7;color:#92400e}
+.diproses {background:#dbeafe;color:#1d4ed8}
+.selesai {background:#dcfce7;color:#166534}
+.ditolak {background:#fee2e2;color:#991b1b}
+
+.admin-card {
+  background:white;
+  padding:20px;
+  margin:15px 0;
+  border-radius:12px;
+  box-shadow:0 3px 12px rgba(0,0,0,.07);
+}
+.admin-card h3 {
+  color:#1e3a8a;
+  margin-bottom:10px;
+}
+.admin-card p {margin:8px 0;line-height:1.5}
+.admin-card select {
+  padding:9px;
+  border:1px solid #cbd5e1;
+  border-radius:7px;
+  margin:10px 8px 0 0;
+}
+.foto-pengaduan {
+  width:180px;
+  max-height:160px;
+  object-fit:cover;
+  border-radius:8px;
+  margin-top:10px;
+}
+.muted {color:#64748b}
+.error {color:#b91c1c}
+.success {color:#15803d}
+#hasil {margin:14px 0;font-weight:bold}
+
+@media(max-width:850px) {
+  .stats-grid {grid-template-columns:repeat(2,1fr)}
+  .filter-grid {grid-template-columns:repeat(2,1fr)}
+  .charts-grid {grid-template-columns:1fr}
+}
+@media(max-width:520px) {
+  .filter-grid {grid-template-columns:1fr}
+  .admin-container {padding:0 12px}
+}
+@media print {
+  .navbar,footer,.toolbar,.filter-box,
+  .no-print,.status-area {display:none!important}
+  body {background:white}
+  .admin-container {margin:0;padding:0}
+  .panel,.stat-card {
+    box-shadow:none;
+    border:1px solid #ddd;
+  }
+  .table-wrap {overflow:visible}
+  table {min-width:0}
+  th,td {font-size:10px;padding:6px}
+  .admin-card {display:none}
+}
+</style>
+</head>
+
+<body>
+
+<nav class="navbar">
+  <div class="logo">📱 Pengaduan Kampus</div>
+  <div class="nav-links">
+    <a href="index.html">Beranda</a>
+    <a href="dashboard.html">Dashboard</a>
+    <button onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<main class="admin-container">
+
+  <header class="admin-header">
+    <h1>🛠️ Dashboard Admin</h1>
+    <p>Kelola dan rekapitulasi pengaduan fasilitas kampus.</p>
+  </header>
+
+  <div id="hasil">Memuat data...</div>
+
+  <section class="toolbar no-print">
+    <button class="btn-blue" onclick="loadPengaduan()">
+      ↻ Muat Ulang
+    </button>
+    <button class="btn-green" onclick="exportCSV()">
+      ⬇ Download Excel (CSV)
+    </button>
+    <button class="btn-gray" onclick="window.print()">
+      🖨 Cetak / Simpan PDF
+    </button>
+  </section>
+
+  <!-- FILTER -->
+  <section class="filter-box no-print">
+    <h2>Filter Rekap Pengaduan</h2>
+
+    <div class="filter-grid">
+      <div>
+        <label>Dari Tanggal</label>
+        <input type="date" id="tanggalMulai">
+      </div>
+
+      <div>
+        <label>Sampai Tanggal</label>
+        <input type="date" id="tanggalAkhir">
+      </div>
+
+      <div>
+        <label>Status</label>
+        <select id="filterStatus">
+          <option value="">Semua Status</option>
+          <option value="menunggu">Menunggu</option>
+          <option value="diproses">Diproses</option>
+          <option value="selesai">Selesai</option>
+          <option value="ditolak">Ditolak</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Fasilitas</label>
+        <select id="filterFasilitas">
+          <option value="">Semua Fasilitas</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="filter-actions">
+      <button class="btn-blue" onclick="applyFilter()">
+        Terapkan Filter
+      </button>
+      <button class="btn-gray" onclick="resetFilter()">
+        Reset
+      </button>
+    </div>
+  </section>
+
+  <!-- STATISTIK -->
+  <section class="stats-grid">
+    <div class="stat-card">
+      <small>Total Pengaduan</small>
+      <strong id="totalCount">0</strong>
+    </div>
+
+    <div class="stat-card">
+      <small>Menunggu</small>
+      <strong id="menungguCount">0</strong>
+    </div>
+
+    <div class="stat-card">
+      <small>Diproses</small>
+      <strong id="diprosesCount">0</strong>
+    </div>
+
+    <div class="stat-card">
+      <small>Selesai</small>
+      <strong id="selesaiCount">0</strong>
+    </div>
+
+    <div class="stat-card">
+      <small>Ditolak</small>
+      <strong id="ditolakCount">0</strong>
+    </div>
+  </section>
+
+  <!-- GRAFIK -->
+  <section class="charts-grid">
+
+    <div class="panel">
+      <h2>Rekap Berdasarkan Status</h2>
+      <div id="statusChart"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Rekap Pengaduan per Bulan</h2>
+      <div id="monthlyChart"></div>
+    </div>
+
+  </section>
+
+  <section class="panel">
+    <h2>Rekap Berdasarkan Fasilitas</h2>
+    <div id="facilityChart"></div>
+  </section>
+
+  <!-- TABEL REKAP -->
+  <section class="panel">
+    <h2>Data Rekapitulasi Pengaduan</h2>
+
+    <p id="tableCount" class="muted">0 data</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>Tanggal</th>
+            <th>Pelapor</th>
+            <th>Fasilitas / Lokasi</th>
+            <th>Judul / Deskripsi</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody id="rekapTable">
+          <tr>
+            <td colspan="6">Belum ada data.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- KELOLA PENGADUAN -->
+  <section class="panel no-print">
+    <h2>Daftar Pengaduan dan Pengelolaan Status</h2>
+    <div id="dataPengaduan"></div>
+  </section>
+
+</main>
+
+<footer>
+  <p>© 2026 Sistem Pengaduan Fasilitas Kampus</p>
+</footer>
+
+<script>
+const API_URL = "/api";
+const token = localStorage.getItem("token");
+
+let semuaPengaduan = [];
+let dataTampil = [];
+
+// MENGAMANKAN TEKS HTML
+function escapeHTML(value) {
+  if (value === null || value === undefined) return "";
+
+  return String(value)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#039;");
+}
+
+// FORMAT TANGGAL
+function formatTanggal(value) {
+  if (!value) return "-";
+
+  const d = new Date(value);
+
+  return Number.isNaN(d.getTime())
+    ? "-"
+    : d.toLocaleString("id-ID");
+}
+
+function tanggalISO(value) {
+  if (!value) return "";
+
+  const d = new Date(value);
+
+  if (Number.isNaN(d.getTime())) return "";
+
+  const local = new Date(
+    d.getTime() - d.getTimezoneOffset()*60000
+  );
+
+  return local.toISOString().slice(0,10);
+}
+
+// CEK ADMIN
+function checkAdmin() {
+  const userData = localStorage.getItem("user");
+
+  if (!token || !userData) {
+    document.getElementById("hasil").innerHTML =
+      '<span class="error">Silakan login terlebih dahulu.</span>';
+    return false;
+  }
+
+  try {
+    const user = JSON.parse(userData);
+
+    if (!user || user.role !== "admin") {
+      document.getElementById("hasil").innerHTML =
+        '<span class="error">Halaman ini hanya untuk admin.</span>';
+      return false;
+    }
+
+    return true;
+
+  } catch {
+    logout();
+    return false;
+  }
+}
+
+// AMBIL DATA PENGADUAN
+async function loadPengaduan() {
+  const hasil = document.getElementById("hasil");
+
+  hasil.textContent = "Memuat data pengaduan...";
+
+  try {
+    const response = await fetch(
+      API_URL + "/pengaduan/admin",
+      {
+        headers: {
+          Authorization: "Bearer " + token
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.message || "Gagal mengambil data."
+      );
+    }
+
+    semuaPengaduan = Array.isArray(data) ? data : [];
+
+    isiPilihanFasilitas();
+
+    dataTampil = [...semuaPengaduan];
+
+    renderSemua();
+
+    hasil.innerHTML =
+      '<span class="success">Data berhasil dimuat.</span>';
+
+  } catch(error) {
+    console.error(error);
+
+    hasil.innerHTML =
+      '<span class="error">' +
+      escapeHTML(error.message) +
+      '</span>';
+  }
+}
+
+// PILIHAN FASILITAS
+function isiPilihanFasilitas() {
+  const select =
+    document.getElementById("filterFasilitas");
+
+  const nama = [
+    ...new Set(
+      semuaPengaduan
+        .map(x => x.nama_fasilitas)
+        .filter(Boolean)
+    )
+  ].sort();
+
+  select.innerHTML =
+    '<option value="">Semua Fasilitas</option>' +
+    nama.map(n =>
+      `<option value="${escapeHTML(n)}">${escapeHTML(n)}</option>`
+    ).join("");
+}
+
+// FILTER
+function applyFilter() {
+  const mulai =
+    document.getElementById("tanggalMulai").value;
+
+  const akhir =
+    document.getElementById("tanggalAkhir").value;
+
+  const status =
+    document.getElementById("filterStatus").value;
+
+  const fasilitas =
+    document.getElementById("filterFasilitas").value;
+
+  if (mulai && akhir && mulai > akhir) {
+    alert("Tanggal mulai tidak boleh melebihi tanggal akhir.");
+    return;
+  }
+
+  dataTampil = semuaPengaduan.filter(item => {
+    const tgl = tanggalISO(item.tanggal_pengaduan);
+
+    return (
+      (!mulai || (tgl && tgl >= mulai)) &&
+      (!akhir || (tgl && tgl <= akhir)) &&
+      (!status || item.status === status) &&
+      (!fasilitas || item.nama_fasilitas === fasilitas)
+    );
+  });
+
+  renderSemua();
+}
+
+// RESET FILTER
+function resetFilter() {
+  document.getElementById("tanggalMulai").value = "";
+  document.getElementById("tanggalAkhir").value = "";
+  document.getElementById("filterStatus").value = "";
+  document.getElementById("filterFasilitas").value = "";
+
+  dataTampil = [...semuaPengaduan];
+
+  renderSemua();
+}
+
+// TAMPILKAN SEMUA REKAP
+function renderSemua() {
+  renderStatistik();
+  renderChartStatus();
+  renderChartBulanan();
+  renderChartFasilitas();
+  renderTabel();
+  renderDaftarAdmin();
+}
+
+// STATISTIK
+function renderStatistik() {
+  const count = status =>
+    dataTampil.filter(
+      x => (x.status || "menunggu") === status
+    ).length;
+
+  document.getElementById("totalCount").textContent =
+    dataTampil.length;
+
+  document.getElementById("menungguCount").textContent =
+    count("menunggu");
+
+  document.getElementById("diprosesCount").textContent =
+    count("diproses");
+
+  document.getElementById("selesaiCount").textContent =
+    count("selesai");
+
+  document.getElementById("ditolakCount").textContent =
+    count("ditolak");
+}
+
+// MEMBUAT GRAFIK BATANG
+function buatBar(label,value,max,colorClass="") {
+  const persen = max ? value/max*100 : 0;
+
+  return `
+    <div class="bar-row">
+      <span>${escapeHTML(label)}</span>
+
+      <div class="bar-track">
+        <div class="bar-fill ${colorClass}"
+          style="width:${persen}%">
+        </div>
+      </div>
+
+      <b>${value}</b>
+    </div>
+  `;
+}
+
+// GRAFIK STATUS
+function renderChartStatus() {
+  const el = document.getElementById("statusChart");
+
+  const daftar = [
+    ["Menunggu","menunggu","yellow"],
+    ["Diproses","diproses",""],
+    ["Selesai","selesai","green"],
+    ["Ditolak","ditolak","red"]
+  ];
+
+  const values = daftar.map(x =>
+    dataTampil.filter(
+      d => (d.status || "menunggu") === x[1]
+    ).length
+  );
+
+  const max = Math.max(1,...values);
+
+  el.innerHTML = daftar.map((x,i) =>
+    buatBar(x[0],values[i],max,x[2])
+  ).join("");
+}
+
+// GRAFIK BULANAN
+function renderChartBulanan() {
+  const el = document.getElementById("monthlyChart");
+
+  const now = new Date();
+  const months = [];
+
+  for (let i=5; i>=0; i--) {
+    const d = new Date(
+      now.getFullYear(),
+      now.getMonth()-i,
+      1
+    );
+
+    months.push({
+      key: d.getFullYear() + "-" +
+        String(d.getMonth()+1).padStart(2,"0"),
+
+      label: d.toLocaleDateString("id-ID",{
+        month:"short",
+        year:"numeric"
+      }),
+
+      count:0
+    });
+  }
+
+  dataTampil.forEach(item => {
+    if (!item.tanggal_pengaduan) return;
+
+    const key =
+      tanggalISO(item.tanggal_pengaduan).slice(0,7);
+
+    const found = months.find(m => m.key === key);
+
+    if (found) found.count++;
+  });
+
+  const max = Math.max(
+    1,
+    ...months.map(m => m.count)
+  );
+
+  el.innerHTML = months.map(m =>
+    buatBar(m.label,m.count,max)
+  ).join("");
+}
+
+// GRAFIK FASILITAS
+function renderChartFasilitas() {
+  const el = document.getElementById("facilityChart");
+
+  const map = {};
+
+  dataTampil.forEach(x => {
+    const nama = x.nama_fasilitas || "Tidak diketahui";
+
+    map[nama] = (map[nama] || 0) + 1;
+  });
+
+  const arr = Object.entries(map)
+    .sort((a,b) => b[1]-a[1])
+    .slice(0,8);
+
+  const max = Math.max(
+    1,
+    ...arr.map(x => x[1])
+  );
+
+  el.innerHTML = arr.length
+    ? arr.map(x => buatBar(x[0],x[1],max)).join("")
+    : '<p class="muted">Belum ada data fasilitas.</p>';
+}
+
+// TABEL REKAP
+function renderTabel() {
+  const tbody = document.getElementById("rekapTable");
+
+  document.getElementById("tableCount").textContent =
+    dataTampil.length + " data";
+
+  if (!dataTampil.length) {
+    tbody.innerHTML =
+      '<tr><td colspan="6">Tidak ada data pengaduan.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = dataTampil.map((item,i) => `
+    <tr>
+      <td>${i+1}</td>
+
+      <td>${escapeHTML(
+        formatTanggal(item.tanggal_pengaduan)
+      )}</td>
+
+      <td>
+        ${escapeHTML(item.nama || "-")}
+        <br>
+        <span class="muted">
+          ${escapeHTML(item.email || "")}
+        </span>
+      </td>
+
+      <td>
+        ${escapeHTML(item.nama_fasilitas || "-")}
+        <br>
+        ${escapeHTML(item.lokasi || "-")}
+      </td>
+
+      <td>
+        <b>${escapeHTML(item.judul || "-")}</b>
+        <br>
+        ${escapeHTML(item.deskripsi || "-")}
+      </td>
+
+      <td>
+        <span class="status-badge ${
+          statusClass(item.status)
+        }">
+          ${escapeHTML(item.status || "menunggu")}
+        </span>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function statusClass(status) {
+  return [
+    "menunggu",
+    "diproses",
+    "selesai",
+    "ditolak"
+  ].includes(status) ? status : "menunggu";
+}
+
+// DAFTAR PENGADUAN ADMIN
+function renderDaftarAdmin() {
+  const container =
+    document.getElementById("dataPengaduan");
+
+  if (!dataTampil.length) {
+    container.innerHTML =
+      '<p class="muted">Tidak ada pengaduan.</p>';
+    return;
+  }
+
+  container.innerHTML = dataTampil.map(item => `
+    <article class="admin-card">
+
+      <h3>${escapeHTML(item.judul || "Pengaduan")}</h3>
+
+      <p><b>Nama:</b>
+        ${escapeHTML(item.nama || "-")}
+      </p>
+
+      <p><b>Email:</b>
+        ${escapeHTML(item.email || "-")}
+      </p>
+
+      <p><b>Fasilitas:</b>
+        ${escapeHTML(item.nama_fasilitas || "-")}
+      </p>
+
+      <p><b>Lokasi:</b>
+        ${escapeHTML(item.lokasi || "-")}
+      </p>
+
+      <p><b>Deskripsi:</b>
+        ${escapeHTML(item.deskripsi || "-")}
+      </p>
+
+      <p><b>Tanggal:</b>
+        ${escapeHTML(formatTanggal(item.tanggal_pengaduan))}
+      </p>
+
+      ${
+        item.foto
+        ? `<a href="${escapeHTML(item.foto)}"
+             target="_blank"
+             rel="noopener noreferrer">
+             <img class="foto-pengaduan"
+               src="${escapeHTML(item.foto)}"
+               alt="Foto pengaduan">
+           </a>`
+        : ""
+      }
+
+      <p>
+        <span class="status-badge ${statusClass(item.status)}">
+          Status: ${escapeHTML(item.status || "menunggu")}
+        </span>
+      </p>
+
+      <div class="status-area">
+
+        <label><b>Ubah Status:</b></label>
+
+        <select id="status-${Number(item.id_pengaduan)}">
+          ${["menunggu","diproses","selesai","ditolak"].map(s => `
+            <option value="${s}"
+              ${item.status === s ? "selected" : ""}>
+              ${s.charAt(0).toUpperCase()+s.slice(1)}
+            </option>
+          `).join("")}
+        </select>
+
+        <button class="action-btn btn-blue"
+          onclick="ubahStatus(${Number(item.id_pengaduan)})">
+          Simpan Status
+        </button>
+
+      </div>
+
+    </article>
+  `).join("");
+}
+
+// UBAH STATUS
+async function ubahStatus(id) {
+  const select = document.getElementById("status-" + id);
+
+  if (!select) return;
+
+  try {
+    const response = await fetch(
+      `${API_URL}/pengaduan/${id}/status`,
+      {
+        method:"PUT",
+
+        headers:{
+          "Content-Type":"application/json",
+          "Authorization":"Bearer " + token
+        },
+
+        body:JSON.stringify({
+          status:select.value
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        result.message || "Gagal mengubah status."
+      );
+    }
+
+    alert("Status pengaduan berhasil diperbarui.");
+
+    await loadPengaduan();
+
+  } catch(error) {
+    alert(error.message);
+  }
+}
+
+// DOWNLOAD CSV UNTUK EXCEL
+function exportCSV() {
+  if (!dataTampil.length) {
+    alert("Tidak ada data untuk diunduh.");
+    return;
+  }
+
+  const headers = [
+    "No",
+    "Tanggal Pengaduan",
+    "Nama Pelapor",
+    "Email",
+    "Nama Fasilitas",
+    "Lokasi",
+    "Judul",
+    "Deskripsi",
+    "Status"
+  ];
+
+  const rows = dataTampil.map((x,i) => [
+    i+1,
+    formatTanggal(x.tanggal_pengaduan),
+    x.nama,
+    x.email,
+    x.nama_fasilitas,
+    x.lokasi,
+    x.judul,
+    x.deskripsi,
+    x.status
+  ]);
+
+  const csv = [headers,...rows]
+    .map(row =>
+      row.map(v =>
+        `"${String(v ?? "").replace(/"/g,'""')}"`
+      ).join(";")
+    ).join("\r\n");
+
+  const blob = new Blob(
+    ["\uFEFF" + csv],
+    {type:"text/csv;charset=utf-8;"}
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+
+  a.href = url;
+
+  a.download =
+    "rekap-pengaduan-" +
+    new Date().toISOString().slice(0,10) +
+    ".csv";
+
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  URL.revokeObjectURL(url);
+}
+
+// LOGOUT
+function logout() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+
+  window.location.href = "login.html";
+}
+
+// MULAI
+if (checkAdmin()) {
+  loadPengaduan();
+}
+</script>
+
+</body>
+</html>

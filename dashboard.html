@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Pengaduan Kampus</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <div class="logo">
+        📱 Pengaduan Kampus
+    </div>
+
+    <div class="nav-menu">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="pengaduan.html">Buat Pengaduan</a>
+        <a href="riwayat.html">Riwayat</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </div>
+
+</nav>
+
+
+<section class="dashboard">
+
+    <div class="welcome">
+        <h1>Selamat Datang 👋</h1>
+
+        <p id="namaUser">
+            Memuat data pengguna...
+        </p>
+    </div>
+
+
+    <div class="dashboard-cards">
+
+        <div class="dashboard-card">
+            <div class="card-icon">📷</div>
+
+            <h2>Scan QR Code</h2>
+
+            <p>
+                Scan QR Code pada fasilitas kampus
+                untuk membuat pengaduan.
+            </p>
+
+            <a href="pengaduan.html" class="dashboard-button">
+                Buat Pengaduan
+            </a>
+        </div>
+
+
+        <div class="dashboard-card">
+
+            <div class="card-icon">📝</div>
+
+            <h2>Pengaduan Saya</h2>
+
+            <p>
+                Lihat dan pantau status pengaduan
+                yang sudah kamu kirim.
+            </p>
+
+            <a href="riwayat.html" class="dashboard-button">
+                Lihat Riwayat
+            </a>
+
+        </div>
+
+
+        <div class="dashboard-card">
+
+            <div class="card-icon">🏫</div>
+
+            <h2>Fasilitas Kampus</h2>
+
+            <p>
+                Lihat daftar fasilitas kampus
+                yang tersedia.
+            </p>
+
+            <a href="pengaduan.html" class="dashboard-button">
+                Lihat Fasilitas
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<footer>
+    <p>© 2026 Sistem Pengaduan Fasilitas Kampus</p>
+</footer>
+
+
+<script>
+
+    // Cek apakah user sudah login
+    const token = localStorage.getItem("token");
+    const userData = localStorage.getItem("user");
+
+    if (!token || !userData) {
+
+        window.location.href = "login.html";
+
+    } else {
+
+        const user = JSON.parse(userData);
+
+        document.getElementById("namaUser").innerText =
+            "Halo, " + user.nama + "! Selamat datang di Sistem Pengaduan Fasilitas Kampus.";
+
+    }
+
+
+    function logout() {
+
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+
+        window.location.href = "login.html";
+
+    }
+
+</script>
+
+</body>
+</html>

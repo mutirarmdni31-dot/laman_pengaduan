@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+<title>Riwayat Pengaduan - Pengaduan Kampus</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+    .riwayat-section {
+        padding: 40px 20px;
+        max-width: 1000px;
+        margin: auto;
+    }
+
+    .riwayat-header {
+        margin-bottom: 25px;
+    }
+
+    .riwayat-header h1 {
+        margin-bottom: 8px;
+    }
+
+    .riwayat-header p {
+        color: #6b7280;
+    }
+
+    .pengaduan-list {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .pengaduan-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    }
+
+    .pengaduan-card h2 {
+        margin-top: 0;
+        margin-bottom: 10px;
+    }
+
+    .pengaduan-info {
+        margin: 7px 0;
+        color: #374151;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: bold;
+        margin-top: 10px;
+    }
+
+    .status-menunggu {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-diproses {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .status-selesai {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-ditolak {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .foto-pengaduan {
+        width: 180px;
+        max-width: 100%;
+        border-radius: 8px;
+        margin-top: 12px;
+    }
+
+    .empty {
+        background: white;
+        padding: 35px;
+        text-align: center;
+        border-radius: 12px;
+        color: #6b7280;
+    }
+
+    #hasil {
+        text-align: center;
+        margin: 20px 0;
+    }
+</style>
+
+
+</head>
+
+<body>
+
+<nav class="navbar">
+
+
+<div class="logo">
+    📱 Pengaduan Kampus
+</div>
+
+<div class="nav-menu">
+
+    <a href="dashboard.html">
+        Dashboard
+    </a>
+
+    <a href="pengaduan.html">
+        Buat Pengaduan
+    </a>
+
+    <a href="riwayat.html">
+        Riwayat
+    </a>
+
+    <a href="#" onclick="logout()">
+        Logout
+    </a>
+
+</div>
+
+
+</nav>
+
+<section class="riwayat-section">
+
+
+<div class="riwayat-header">
+
+    <h1>
+        📋 Riwayat Pengaduan
+    </h1>
+
+    <p>
+        Berikut adalah daftar pengaduan yang sudah kamu kirim.
+    </p>
+
+</div>
+
+
+<div id="hasil">
+    Memuat riwayat pengaduan...
+</div>
+
+
+<div
+    id="pengaduanList"
+    class="pengaduan-list"
+></div>
+
+
+</section>
+
+<footer>
+
+
+<p>
+    © 2026 Sistem Pengaduan Fasilitas Kampus
+</p>
+
+
+</footer>
+
+<script>
+
+// ==================================================
+// ALAMAT BACKEND
+// ==================================================
+
+const API_URL = "/api";
+
+
+// ==================================================
+// CEK LOGIN
+// ==================================================
+
+const token =
+    localStorage.getItem("token");
+
+
+if (!token) {
+
+    window.location.href =
+        "login.html";
+
+}
+
+
+// ==================================================
+// AMBIL DATA RIWAYAT
+// ==================================================
+
+async function loadRiwayat() {
+
+    const hasil =
+        document.getElementById("hasil");
+
+    const list =
+        document.getElementById("pengaduanList");
+
+
+    try {
+
+        const response =
+            await fetch(
+                API_URL +
+                "/pengaduan/saya",
+                {
+                    method: "GET",
+
+                    headers: {
+                        "Authorization":
+                            "Bearer " + token
+                    }
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            hasil.innerText =
+                "❌ " +
+                (
+                    data.message ||
+                    "Gagal mengambil riwayat."
+                );
+
+            return;
+
+        }
+
+
+        hasil.innerText = "";
+
+
+        // ==================================================
+        // TIDAK ADA PENGADUAN
+        // ==================================================
+
+        if (!data.length) {
+
+            list.innerHTML = `
+
+                <div class="empty">
+
+                    <h2>
+                        📭 Belum Ada Pengaduan
+                    </h2>
+
+                    <p>
+                        Kamu belum mengirim pengaduan fasilitas kampus.
+                    </p>
+
+                    <br>
+
+                    <a
+                        href="pengaduan.html"
+                        class="dashboard-button"
+                    >
+                        Buat Pengaduan
+                    </a>
+
+                </div>
+
+            `;
+
+            return;
+
+        }
+
+
+        // ==================================================
+        // TAMPILKAN DATA
+        // ==================================================
+
+        data.forEach(
+            function(pengaduan) {
+
+                const card =
+                    document.createElement("div");
+
+
+                card.className =
+                    "pengaduan-card";
+
+
+                let statusClass =
+                    "status-menunggu";
+
+
+                if (
+                    pengaduan.status ===
+                    "diproses"
+                ) {
+
+                    statusClass =
+                        "status-diproses";
+
+                }
+
+                else if (
+                    pengaduan.status ===
+                    "selesai"
+                ) {
+
+                    statusClass =
+                        "status-selesai";
+
+                }
+
+                else if (
+                    pengaduan.status ===
+                    "ditolak"
+                ) {
+
+                    statusClass =
+                        "status-ditolak";
+
+                }
+
+
+                const tanggal =
+                    new Date(
+                        pengaduan.tanggal_pengaduan
+                    ).toLocaleString(
+                        "id-ID"
+                    );
+
+
+                let fotoHTML = "";
+
+
+                if (pengaduan.foto) {
+
+                    fotoHTML = `
+
+                        <img
+                            src="/uploads/${pengaduan.foto}"
+                            class="foto-pengaduan"
+                            alt="Foto pengaduan"
+                        >
+
+                    `;
+
+                }
+
+
+                card.innerHTML = `
+
+                    <h2>
+                        ${pengaduan.judul}
+                    </h2>
+
+                    <p class="pengaduan-info">
+                        🏫 <strong>Fasilitas:</strong>
+                        ${pengaduan.nama_fasilitas}
+                    </p>
+
+                    <p class="pengaduan-info">
+                        📍 <strong>Lokasi:</strong>
+                        ${pengaduan.lokasi}
+                    </p>
+
+                    <p class="pengaduan-info">
+                        📝 <strong>Deskripsi:</strong>
+                        ${pengaduan.deskripsi}
+                    </p>
+
+                    <p class="pengaduan-info">
+                        📅 <strong>Tanggal:</strong>
+                        ${tanggal}
+                    </p>
+
+                    <span class="status ${statusClass}">
+                        Status: ${pengaduan.status}
+                    </span>
+
+                    ${fotoHTML}
+
+                `;
+
+
+                list.appendChild(card);
+
+            }
+        );
+
+    }
+
+
+    catch (error) {
+
+        console.error(error);
+
+        hasil.innerText =
+            "❌ Tidak dapat terhubung ke server.";
+
+    }
+
+}
+
+
+// ==================================================
+// JALANKAN
+// ==================================================
+
+loadRiwayat();
+
+
+// ==================================================
+// LOGOUT
+// ==================================================
+
+function logout() {
+
+    localStorage.removeItem(
+        "token"
+    );
+
+    localStorage.removeItem(
+        "user"
+    );
+
+
+    window.location.href =
+        "login.html";
+
+}
+
+</script>
+
+</body>
+</html>

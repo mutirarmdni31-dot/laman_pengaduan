@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Fasilitas - Pengaduan Kampus</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+    <style>
+        .qr-section {
+            padding: 40px 20px;
+        }
+
+        .qr-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .qr-header h1 {
+            margin-bottom: 10px;
+        }
+
+        .qr-header p {
+            color: #666;
+        }
+
+        .qr-grid {
+            max-width: 1100px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .qr-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .qr-card h2 {
+            margin-bottom: 8px;
+        }
+
+        .qr-card p {
+            margin: 6px 0;
+        }
+
+        .qr-image {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .qr-code-text {
+            font-size: 14px;
+            color: #555;
+        }
+
+        .qr-button {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 18px;
+            background: #333;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+        }
+
+        .qr-button:hover {
+            opacity: 0.85;
+        }
+
+        @media print {
+
+            .navbar,
+            .qr-header,
+            .qr-button {
+                display: none;
+            }
+
+            .qr-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .qr-card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <div class="logo">
+        📱 Pengaduan Kampus
+    </div>
+
+    <div class="nav-menu">
+
+        <a href="index.html">
+            Beranda
+        </a>
+
+        <a href="dashboard.html">
+            Dashboard
+        </a>
+
+        <a href="admin.html">
+            Admin
+        </a>
+
+    </div>
+
+</nav>
+
+<section class="qr-section">
+
+    <div class="qr-header">
+
+        <h1>
+            📷 QR Code Fasilitas Kampus
+        </h1>
+
+        <p>
+            Scan QR Code untuk membuat pengaduan fasilitas kampus.
+        </p>
+
+    </div>
+
+    <div class="qr-grid">
+
+        <!-- FAS-001 -->
+        <div class="qr-card">
+
+            <h2>🪑 Kursi Ruang Kelas</h2>
+
+            <p>
+                📍 Gedung A - Ruang 101
+            </p>
+
+            <div
+                id="qr1"
+                class="qr-image">
+            </div>
+
+            <p class="qr-code-text">
+                Kode Fasilitas:
+                <strong>FAS-001</strong>
+            </p>
+
+            <button
+                class="qr-button"
+                onclick="window.print()">
+                🖨️ Cetak QR
+            </button>
+
+        </div>
+
+        <!-- FAS-002 -->
+        <div class="qr-card">
+
+            <h2>❄️ AC Ruang Kelas</h2>
+
+            <p>
+                📍 Gedung A - Ruang 102
+            </p>
+
+            <div
+                id="qr2"
+                class="qr-image">
+            </div>
+
+            <p class="qr-code-text">
+                Kode Fasilitas:
+                <strong>FAS-002</strong>
+            </p>
+
+            <button
+                class="qr-button"
+                onclick="window.print()">
+                🖨️ Cetak QR
+            </button>
+
+        </div>
+
+        <!-- FAS-003 -->
+        <div class="qr-card">
+
+            <h2>📽️ Proyektor</h2>
+
+            <p>
+                📍 Gedung A - Ruang 103
+            </p>
+
+            <div
+                id="qr3"
+                class="qr-image">
+            </div>
+
+            <p class="qr-code-text">
+                Kode Fasilitas:
+                <strong>FAS-003</strong>
+            </p>
+
+            <button
+                class="qr-button"
+                onclick="window.print()">
+                🖨️ Cetak QR
+            </button>
+
+        </div>
+
+        <!-- FAS-004 -->
+        <div class="qr-card">
+
+            <h2>🚽 Toilet</h2>
+
+            <p>
+                📍 Gedung B - Lantai 1
+            </p>
+
+            <div
+                id="qr4"
+                class="qr-image">
+            </div>
+
+            <p class="qr-code-text">
+                Kode Fasilitas:
+                <strong>FAS-004</strong>
+            </p>
+
+            <button
+                class="qr-button"
+                onclick="window.print()">
+                🖨️ Cetak QR
+            </button>
+
+        </div>
+
+        <!-- FAS-005 -->
+        <div class="qr-card">
+
+            <h2>💡 Lampu Koridor</h2>
+
+            <p>
+                📍 Gedung B - Lantai 2
+            </p>
+
+            <div
+                id="qr5"
+                class="qr-image">
+            </div>
+
+            <p class="qr-code-text">
+                Kode Fasilitas:
+                <strong>FAS-005</strong>
+            </p>
+
+            <button
+                class="qr-button"
+                onclick="window.print()">
+                🖨️ Cetak QR
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+<script>
+
+// ============================================
+// ALAMAT WEBSITE ONLINE
+// ============================================
+
+// Mengikuti alamat website yang sedang dibuka
+const alamat = window.location.origin + "/pengaduan.html";
+
+
+// ============================================
+// BUAT QR CODE
+// ============================================
+
+new QRCode(
+    document.getElementById("qr1"),
+    {
+        text: alamat + "?qr=FAS-001",
+        width: 180,
+        height: 180
+    }
+);
+
+new QRCode(
+    document.getElementById("qr2"),
+    {
+        text: alamat + "?qr=FAS-002",
+        width: 180,
+        height: 180
+    }
+);
+
+new QRCode(
+    document.getElementById("qr3"),
+    {
+        text: alamat + "?qr=FAS-003",
+        width: 180,
+        height: 180
+    }
+);
+
+new QRCode(
+    document.getElementById("qr4"),
+    {
+        text: alamat + "?qr=FAS-004",
+        width: 180,
+        height: 180
+    }
+);
+
+new QRCode(
+    document.getElementById("qr5"),
+    {
+        text: alamat + "?qr=FAS-005",
+        width: 180,
+        height: 180
+    }
+);
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Daftar Akun - Pengaduan Kampus</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+        }
+
+        .register-container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .register-box {
+            background: white;
+            width: 100%;
+            max-width: 420px;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            box-sizing: border-box;
+        }
+
+        .register-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .register-header .icon {
+            font-size: 50px;
+        }
+
+        .register-header h1 {
+            margin: 10px 0 5px;
+            color: #1f2937;
+        }
+
+        .register-header p {
+            margin: 0;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+            color: #374151;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 15px;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #2563eb;
+        }
+
+        .register-button {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        .register-button:hover {
+            background: #1d4ed8;
+        }
+
+        .register-button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        #message {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .login-link a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="register-container">
+
+    <div class="register-box">
+
+        <div class="register-header">
+            <div class="icon">📝</div>
+
+            <h1>Daftar Akun</h1>
+
+            <p>
+                Buat akun untuk menggunakan sistem pengaduan kampus
+            </p>
+        </div>
+
+
+        <form id="registerForm">
+
+            <div class="form-group">
+
+                <label for="nama">
+                    Nama Lengkap
+                </label>
+
+                <input
+                    type="text"
+                    id="nama"
+                    placeholder="Masukkan nama lengkap"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="email">
+                    Email
+                </label>
+
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Masukkan email"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="password">
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Minimal 6 karakter"
+                    minlength="6"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="confirmPassword">
+                    Konfirmasi Password
+                </label>
+
+                <input
+                    type="password"
+                    id="confirmPassword"
+                    placeholder="Masukkan ulang password"
+                    minlength="6"
+                    required
+                >
+
+            </div>
+
+
+            <button
+                type="submit"
+                class="register-button"
+                id="registerButton"
+            >
+                Daftar
+            </button>
+
+        </form>
+
+
+        <div id="message"></div>
+
+
+        <div class="login-link">
+
+            Sudah punya akun?
+
+            <a href="login.html">
+                Login sekarang
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const registerForm =
+    document.getElementById("registerForm");
+
+const registerButton =
+    document.getElementById("registerButton");
+
+const message =
+    document.getElementById("message");
+
+
+
+   const API_URL = "/api";
+registerForm.addEventListener(
+    "submit",
+    async function(event) {
+
+        event.preventDefault();
+
+
+        const nama =
+            document.getElementById("nama").value.trim();
+
+        const email =
+            document.getElementById("email").value.trim();
+
+        const password =
+            document.getElementById("password").value;
+
+        const confirmPassword =
+            document.getElementById("confirmPassword").value;
+
+
+        // Cek password
+        if (password !== confirmPassword) {
+
+            message.innerText =
+                "❌ Password dan konfirmasi password tidak sama.";
+
+            message.style.color = "red";
+
+            return;
+        }
+
+
+        // Cek panjang password
+        if (password.length < 6) {
+
+            message.innerText =
+                "❌ Password minimal 6 karakter.";
+
+            message.style.color = "red";
+
+            return;
+        }
+
+
+        registerButton.disabled = true;
+
+        registerButton.innerText =
+            "Mendaftarkan...";
+
+
+        try {
+
+            const response = await fetch(
+    API_URL + "/auth/register",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        nama: nama,
+                        email: email,
+                        password: password
+                    })
+                }
+            );
+
+
+            const data =
+                await response.json();
+
+
+            if (response.ok) {
+
+                message.innerText =
+                    "✅ Registrasi berhasil! Mengarahkan ke halaman login...";
+
+                message.style.color =
+                    "green";
+
+
+                registerForm.reset();
+
+
+                setTimeout(function() {
+
+                    window.location.href =
+                        "login.html";
+
+                }, 1500);
+
+            }
+
+            else {
+
+                message.innerText =
+                    "❌ " +
+                    (data.message ||
+                    "Registrasi gagal.");
+
+                message.style.color =
+                    "red";
+
+            }
+
+        }
+
+        catch (error) {
+
+            console.error(error);
+
+            message.innerText =
+                "❌ Tidak dapat terhubung ke server. Pastikan backend dan Cloudflare Tunnel masih berjalan.";
+
+            message.style.color =
+                "red";
+
+        }
+
+
+        registerButton.disabled =
+            false;
+
+        registerButton.innerText =
+            "Daftar";
+
+    }
+);
+
+</script>
+
+</body>
+</html>
+

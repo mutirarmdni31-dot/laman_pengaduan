@@ -1,23 +1,22 @@
 {
-  "name": "pengaduan-kampus-backend",
+  "name": "pengaduan-kampus-frontend",
+  "private": true,
   "version": "1.0.0",
-  "main": "server.js",
+  "type": "module",
   "scripts": {
-    "start": "node server.js",
-    "dev": "nodemon server.js"
+    "dev": "vite",
+    "build": "vite",
+    "preview": "vite preview"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.117.3",
-    "bcryptjs": "^2.4.3",
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.5",
-    "express": "^4.21.2",
-    "jsonwebtoken": "^9.0.2",
-    "multer": "^1.4.5-lts.1",
-    "pg": "^8.16.3",
-    "qrcode": "^1.5.4"
+    "@vitejs/plugin-react": "^4.3.4",
+    "qrcode": "^1.5.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.1.1",
+    "vite": "^6.0.5"
   },
-  "devDependencies": {
-    "nodemon": "^3.1.7"
-  }
+  "description": "",
+  "main": "index.js",
+  "keywords": []
 }

@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+<title>Buat Pengaduan - Pengaduan Kampus</title>
+
+<link rel="stylesheet" href="style.css">
+
+
+</head>
+
+<body>
+
+<nav class="navbar">
+
+
+<div class="logo">
+    📱 Pengaduan Kampus
+</div>
+
+<div class="nav-menu">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="pengaduan.html">Buat Pengaduan</a>
+    <a href="riwayat.html">Riwayat</a>
+    <a href="#" onclick="logout()">Logout</a>
+</div>
+
+
+</nav>
+
+<section class="form-section">
+
+
+<div class="form-box">
+
+    <h1>📝 Buat Pengaduan</h1>
+
+    <p class="form-description">
+        Silakan isi data fasilitas yang ingin dilaporkan.
+    </p>
+
+
+    <!-- INFORMASI QR -->
+    <div id="infoQR"></div>
+
+
+    <form id="pengaduanForm">
+
+        <label>Fasilitas</label>
+
+        <select id="fasilitas" required>
+
+            <option value="">
+                Memuat fasilitas...
+            </option>
+
+        </select>
+
+
+        <label>Judul Pengaduan</label>
+
+        <input
+            type="text"
+            id="judul"
+            placeholder="Contoh: AC tidak menyala"
+            required
+        >
+
+
+        <label>Deskripsi</label>
+
+        <textarea
+            id="deskripsi"
+            rows="5"
+            placeholder="Jelaskan masalah fasilitas..."
+            required
+        ></textarea>
+
+
+        <label>Foto Fasilitas</label>
+
+        <input
+            type="file"
+            id="foto"
+            accept="image/*"
+        >
+
+
+        <button
+            type="submit"
+            class="btn-login"
+        >
+            Kirim Pengaduan
+        </button>
+
+    </form>
+
+
+    <p id="hasil"></p>
+
+</div>
+
+
+</section>
+
+<footer>
+
+
+<p>
+    © 2026 Sistem Pengaduan Fasilitas Kampus
+</p>
+
+
+</footer>
+
+<script>
+
+// ==================================================
+// ALAMAT BACKEND
+// ==================================================
+
+const API_URL = "/api";
+
+
+// ==================================================
+// CEK LOGIN
+// ==================================================
+
+const token =
+    localStorage.getItem("token");
+
+if (!token) {
+
+    window.location.href =
+        "login.html";
+
+}
+
+
+// ==================================================
+// AMBIL KODE QR DARI URL
+// ==================================================
+
+const urlParams =
+    new URLSearchParams(
+        window.location.search
+    );
+
+const kodeQR =
+    urlParams.get("qr");
+
+
+// ==================================================
+// TAMPILKAN INFORMASI QR
+// ==================================================
+
+if (kodeQR) {
+
+    document.getElementById("infoQR").innerHTML =
+
+        "<p><strong>📷 QR Code:</strong> " +
+        kodeQR +
+        "</p>";
+
+}
+
+
+// ==================================================
+// LOAD FASILITAS
+// ==================================================
+
+async function loadFasilitas() {
+
+    const select =
+        document.getElementById("fasilitas");
+
+    const hasil =
+        document.getElementById("hasil");
+
+    try {
+
+        const response =
+            await fetch(
+                API_URL +
+                "/fasilitas"
+            );
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Gagal mengambil data fasilitas"
+            );
+
+        }
+
+        const data =
+            await response.json();
+
+        select.innerHTML = "";
+
+
+        const defaultOption =
+            document.createElement("option");
+
+        defaultOption.value =
+            "";
+
+        defaultOption.textContent =
+            "-- Pilih Fasilitas --";
+
+        select.appendChild(
+            defaultOption
+        );
+
+
+        // ==================================================
+        // MASUKKAN SEMUA FASILITAS
+        // ==================================================
+
+        data.forEach(
+            function(fasilitas) {
+
+                const option =
+                    document.createElement(
+                        "option"
+                    );
+
+                option.value =
+                    fasilitas.id_fasilitas;
+
+                option.textContent =
+                    fasilitas.nama_fasilitas +
+                    " - " +
+                    fasilitas.lokasi;
+
+                option.dataset.kodeQR =
+                    fasilitas.kode_qr;
+
+                select.appendChild(
+                    option
+                );
+
+            }
+        );
+
+
+        // ==================================================
+        // PILIH OTOMATIS BERDASARKAN QR
+        // ==================================================
+
+        if (kodeQR) {
+
+            const fasilitasQR =
+                data.find(
+                    function(item) {
+
+                        return String(
+                            item.kode_qr
+                        ).trim() === String(
+                            kodeQR
+                        ).trim();
+
+                    }
+                );
+
+
+            if (fasilitasQR) {
+
+                select.value =
+                    fasilitasQR.id_fasilitas;
+
+                hasil.innerText =
+                    "📷 Fasilitas dari QR: " +
+                    fasilitasQR.nama_fasilitas +
+                    " - " +
+                    fasilitasQR.lokasi;
+
+            }
+
+            else {
+
+                hasil.innerText =
+                    "⚠️ QR Code tidak ditemukan di database.";
+
+            }
+
+        }
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Error:",
+            error
+        );
+
+        select.innerHTML =
+            '<option value="">Gagal memuat fasilitas</option>';
+
+        hasil.innerText =
+            "❌ Gagal mengambil data fasilitas.";
+
+    }
+
+}
+
+
+// Jalankan load fasilitas
+
+loadFasilitas();
+
+
+// ==================================================
+// KIRIM PENGADUAN
+// ==================================================
+
+document
+    .getElementById("pengaduanForm")
+    .addEventListener(
+        "submit",
+        async function(e) {
+
+            e.preventDefault();
+
+            const hasil =
+                document.getElementById(
+                    "hasil"
+                );
+
+
+            const id_fasilitas =
+                document
+                    .getElementById(
+                        "fasilitas"
+                    )
+                    .value;
+
+
+            const judul =
+                document
+                    .getElementById(
+                        "judul"
+                    )
+                    .value;
+
+
+            const deskripsi =
+                document
+                    .getElementById(
+                        "deskripsi"
+                    )
+                    .value;
+
+
+            const foto =
+                document
+                    .getElementById(
+                        "foto"
+                    )
+                    .files[0];
+
+
+            // ==================================================
+            // CEK FASILITAS
+            // ==================================================
+
+            if (!id_fasilitas) {
+
+                hasil.innerText =
+                    "❌ Silakan pilih fasilitas terlebih dahulu.";
+
+                return;
+
+            }
+
+
+            // ==================================================
+            // BUAT FORMDATA
+            // ==================================================
+
+            const formData =
+                new FormData();
+
+
+            formData.append(
+                "id_fasilitas",
+                id_fasilitas
+            );
+
+
+            formData.append(
+                "judul",
+                judul
+            );
+
+
+            formData.append(
+                "deskripsi",
+                deskripsi
+            );
+
+
+            if (foto) {
+
+                formData.append(
+                    "foto",
+                    foto
+                );
+
+            }
+
+
+            hasil.innerText =
+                "Mengirim pengaduan...";
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        API_URL +
+                        "/pengaduan",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Authorization":
+                                    "Bearer " +
+                                    token
+                            },
+
+                            body: formData
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                if (!response.ok) {
+
+                    hasil.innerText =
+                        "❌ " +
+                        (
+                            data.message ||
+                            "Pengaduan gagal dikirim"
+                        );
+
+                    return;
+
+                }
+
+
+                hasil.innerText =
+                    "✅ Pengaduan berhasil dikirim!";
+
+
+                // Reset form
+
+                document
+                    .getElementById(
+                        "pengaduanForm"
+                    )
+                    .reset();
+
+
+                // ==================================================
+                // PILIH KEMBALI FASILITAS DARI QR
+                // ==================================================
+
+                if (kodeQR) {
+
+                    try {
+
+                        const dataFasilitas =
+                            await fetch(
+                                API_URL +
+                                "/fasilitas"
+                            );
+
+
+                        const fasilitas =
+                            await dataFasilitas.json();
+
+
+                        const fasilitasQR =
+                            fasilitas.find(
+                                function(item) {
+
+                                    return String(
+                                        item.kode_qr
+                                    ).trim() ===
+                                    String(
+                                        kodeQR
+                                    ).trim();
+
+                                }
+                            );
+
+
+                        if (fasilitasQR) {
+
+                            document
+                                .getElementById(
+                                    "fasilitas"
+                                )
+                                .value =
+                                fasilitasQR.id_fasilitas;
+
+                        }
+
+                    }
+
+                    catch (error) {
+
+                        console.error(
+                            error
+                        );
+
+                    }
+
+                }
+
+            }
+
+            catch (error) {
+
+                console.error(
+                    error
+                );
+
+                hasil.innerText =
+                    "❌ Tidak dapat terhubung ke server.";
+
+            }
+
+        }
+    );
+
+
+// ==================================================
+// LOGOUT
+// ==================================================
+
+function logout() {
+
+    localStorage.removeItem(
+        "token"
+    );
+
+    localStorage.removeItem(
+        "user"
+    );
+
+    window.location.href =
+        "login.html";
+
+}
+
+</script>
+
+</body>
+</html>

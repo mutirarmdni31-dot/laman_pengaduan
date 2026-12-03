@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Pengaduan Kampus</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="login-box">
+
+        <div class="login-icon">📱</div>
+
+        <h1>Login</h1>
+
+        <p class="login-subtitle">
+            Sistem Pengaduan Fasilitas Kampus
+        </p>
+
+        <form id="loginForm">
+
+            <label>Email</label>
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Masukkan email"
+                required
+            >
+
+            <label>Password</label>
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Masukkan password"
+                required
+            >
+
+            <button type="submit" class="btn-login">
+                Login
+            </button>
+
+        </form>
+
+        <p id="hasil"></p>
+
+        <p class="register-text">
+            Belum punya akun?
+            <a href="register.html">Daftar sekarang</a>
+        </p>
+
+        <a href="index.html" class="back-home">
+            ← Kembali ke Beranda
+        </a>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const API_URL = "/api";
+
+document.getElementById("loginForm").addEventListener(
+    "submit",
+    async function(e) {
+
+        e.preventDefault();
+
+        const hasil =
+            document.getElementById("hasil");
+
+        const email =
+            document.getElementById("email").value.trim();
+
+        const password =
+            document.getElementById("password").value;
+
+
+        hasil.innerText = "Sedang login...";
+
+
+        try {
+
+            const response = await fetch(
+    API_URL + "/auth/login",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        email: email,
+                        password: password
+                    })
+                }
+            );
+
+
+            const data = await response.json();
+
+
+            if (response.ok) {
+
+                localStorage.setItem(
+                    "token",
+                    data.token
+                );
+
+                localStorage.setItem(
+                    "user",
+                    JSON.stringify(data.user)
+                );
+
+
+                hasil.innerText =
+                    "✅ Login berhasil!";
+
+
+                setTimeout(function() {
+
+                    if (data.user.role === "admin") {
+
+                        window.location.href =
+                            "admin.html";
+
+                    } else {
+
+                        window.location.href =
+                            "dashboard.html";
+
+                    }
+
+                }, 500);
+
+            } else {
+
+                hasil.innerText =
+                    "❌ " +
+                    (data.message || "Login gagal");
+
+            }
+
+        } catch (error) {
+
+            hasil.innerText =
+                "❌ Tidak dapat terhubung ke server.";
+
+        }
+
+    }
+);
+
+</script>
+
+</body>
+</html>
